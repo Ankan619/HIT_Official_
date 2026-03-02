@@ -1,0 +1,47 @@
+import json
+import boto3
+
+ec2 = boto3.client('ec2', region_name="us-east-1")
+
+INSTANCE_ID = "i-083b955122635dbdb"   # <-- YOUR REAL INSTANCE ID
+
+def lambda_handler(event, context):
+
+    print("EVENT:", event)
+
+    try:
+        params = event.get("queryStringParameters") or {}
+        action = params.get("action")
+
+        if not action:
+            return {
+                'statusCode': 400,
+                'body': json.dumps("Missing action parameter")
+            }
+
+        if action == "start":
+            ec2.start_instances(InstanceIds=[INSTANCE_ID])
+            return {
+                'statusCode': 200,
+                'body': json.dumps("EC2 Started Successfully")
+            }
+
+        elif action == "stop":
+            ec2.stop_instances(InstanceIds=[INSTANCE_ID])
+            return {
+                'statusCode': 200,
+                'body': json.dumps("EC2 Stopped Successfully")
+            }
+
+        else:
+            return {
+                'statusCode': 400,
+                'body': json.dumps("Invalid action. Use start or stop.")
+            }
+
+    except Exception as e:
+        print("ERROR:", str(e))
+        return {
+            'statusCode': 500,
+            'body': json.dumps(str(e))
+        }
